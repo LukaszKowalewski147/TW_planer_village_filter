@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TW Planer Village XY Filter
 // @namespace    https://github.com/LukaszKowalewski147/TW_planer_village_filter
-// @version      1.0.4
+// @version      1.0.5
 // @description  Dynamic village filtering by X and Y coordinates
 // @match        https://plemiona-planer.pl/*/planer/*
 // @exclude      https://plemiona-planer.pl/*/planer/*/*
@@ -12,108 +12,108 @@
     'use strict';
 
     function addFilterUI() {
-        let textarea = document.querySelector('textarea');
+        let textareas = document.querySelectorAll('textarea');
 
-        if (textarea && !document.getElementById('filter-container')) {
+        textareas.forEach((textarea) => {
 
-            // Main container for filtering tools
-            let container = document.createElement('div');
-            container.id = 'filter-container';
-            container.style.cssText = 'display: flex; gap: 10px; margin-bottom: 10px; align-items: center; background: #f9f9f9; padding: 10px; border: 1px solid #ddd; border-radius: 4px;';
+            if (!textarea.dataset.filterAdded) {
+                textarea.dataset.filterAdded = "true";
 
-            // Helper text
-            let label = document.createElement('span');
-            label.innerText = 'Zostaw wioski, których:';
-            label.style.fontWeight = 'bold';
+                // Main container for filtering tools
+                let container = document.createElement('div');
+                container.className = 'filter-container';
+                container.style.cssText = 'display: flex; gap: 10px; margin-bottom: 10px; align-items: center; background: #f9f9f9; padding: 10px; border: 1px solid #ddd; border-radius: 4px;';
 
-            // Axis selection (X or Y)
-            let axisSelect = document.createElement('select');
-            axisSelect.id = 'filter-axis';
-            axisSelect.innerHTML = '<option value="1">X</option><option value="2">Y</option>';
-            axisSelect.style.cssText = 'padding: 5px; border-radius: 4px; border: 1px solid #ccc;';
+                // Helper text
+                let label = document.createElement('span');
+                label.innerText = 'Zostaw wioski, których:';
+                label.style.fontWeight = 'bold';
 
-            // Logical operator selection
-            let operatorSelect = document.createElement('select');
-            operatorSelect.id = 'filter-operator';
-            operatorSelect.innerHTML = '<option value="<"><</option><option value=">">></option><option value="<="><=</option><option value=">=">>=</option>';
-            operatorSelect.style.cssText = 'padding: 5px; border-radius: 4px; border: 1px solid #ccc;';
+                // Axis selection (X or Y)
+                let axisSelect = document.createElement('select');
+                axisSelect.innerHTML = '<option value="1">X</option><option value="2">Y</option>';
+                axisSelect.style.cssText = 'padding: 5px; border-radius: 4px; border: 1px solid #ccc;';
 
-            // Field for entering numerical value
-            let valueInput = document.createElement('input');
-            valueInput.id = 'filter-value';
-            valueInput.type = 'number';
-            valueInput.value = '480';
-            valueInput.style.cssText = 'padding: 5px; border-radius: 4px; border: 1px solid #ccc; width: 80px;';
+                // Logical operator selection
+                let operatorSelect = document.createElement('select');
+                operatorSelect.innerHTML = '<option value="<"><</option><option value=">">></option><option value="<="><=</option><option value=">=">>=</option>';
+                operatorSelect.style.cssText = 'padding: 5px; border-radius: 4px; border: 1px solid #ccc;';
 
-            // Filter button
-            let btn = document.createElement('button');
-            btn.id = 'filter-btn';
-            btn.innerText = 'Filtruj';
-            btn.style.cssText = 'background-color: #d9534f; color: white; border: none; padding: 6px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-left: auto;';
+                // Field for entering numerical value
+                let valueInput = document.createElement('input');
+                valueInput.type = 'number';
+                valueInput.value = '480';
+                valueInput.style.cssText = 'padding: 5px; border-radius: 4px; border: 1px solid #ccc; width: 80px;';
 
-            container.appendChild(label);
-            container.appendChild(axisSelect);
-            container.appendChild(operatorSelect);
-            container.appendChild(valueInput);
-            container.appendChild(btn);
-            textarea.parentNode.insertBefore(container, textarea);
+                // Filter button
+                let btn = document.createElement('button');
+                btn.innerText = 'Filtruj';
+                btn.style.cssText = 'background-color: #d9534f; color: white; border: none; padding: 6px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-left: auto;';
 
-            // Button click event
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
+                container.appendChild(label);
+                container.appendChild(axisSelect);
+                container.appendChild(operatorSelect);
+                container.appendChild(valueInput);
+                container.appendChild(btn);
+                textarea.parentNode.insertBefore(container, textarea);
 
-                let input = textarea.value;
-                if (!input) {
-                    alert("Pole jest puste! Wklej najpierw zbiórkę z gry.");
-                    return;
-                }
+                // Button click event - handles only its OWN textarea
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
 
-                // Get current settings from the panel
-                let targetAxis = parseInt(axisSelect.value, 10); // 1 for X, 2 for Y
-                let targetOperator = operatorSelect.value;
-                let targetValue = parseInt(valueInput.value, 10);
-
-                if (isNaN(targetValue)) {
-                    alert("Podana wartość nie jest poprawną liczbą!");
-                    return;
-                }
-
-                let lines = input.split(/\r?\n/);
-                let filtered = [];
-                let removedCount = 0;
-
-                // Group 1 = X, Group 2 = Y
-                let regex = /(\d+)\|(\d+)/;
-
-                for(let i = 0; i < lines.length; i++) {
-                    let line = lines[i];
-                    if(line.trim() === "") continue;
-
-                    let match = line.match(regex);
-                    if(match) {
-                        let coordValue = parseInt(match[targetAxis], 10);
-                        let conditionMet = false;
-
-                        switch(targetOperator) {
-                            case '<': conditionMet = (coordValue < targetValue); break;
-                            case '>': conditionMet = (coordValue > targetValue); break;
-                            case '<=': conditionMet = (coordValue <= targetValue); break;
-                            case '>=': conditionMet = (coordValue >= targetValue); break;
-                        }
-
-                        if(conditionMet) {
-                            filtered.push(line);
-                        } else {
-                            removedCount++;
-                        }
-                    } else {
-                        filtered.push(line);
+                    let input = textarea.value;
+                    if (!input) {
+                        alert("Pole jest puste! Wklej najpierw zbiórkę z gry.");
+                        return;
                     }
-                }
 
-                showResultModal(filtered.join('\n'), removedCount, filtered.length);
-            });
-        }
+                    // Get current settings from the panel
+                    let targetAxis = parseInt(axisSelect.value, 10); // 1 for X, 2 for Y
+                    let targetOperator = operatorSelect.value;
+                    let targetValue = parseInt(valueInput.value, 10);
+
+                    if (isNaN(targetValue)) {
+                        alert("Podana wartość nie jest poprawną liczbą!");
+                        return;
+                    }
+
+                    let lines = input.split(/\r?\n/);
+                    let filtered = [];
+                    let removedCount = 0;
+
+                    // Group 1 = X, Group 2 = Y
+                    let regex = /(\d+)\|(\d+)/;
+
+                    for(let i = 0; i < lines.length; i++) {
+                        let line = lines[i];
+                        if(line.trim() === "") continue;
+
+                        let match = line.match(regex);
+                        if(match) {
+                            let coordValue = parseInt(match[targetAxis], 10);
+                            let conditionMet = false;
+
+                            switch(targetOperator) {
+                                case '<': conditionMet = (coordValue < targetValue); break;
+                                case '>': conditionMet = (coordValue > targetValue); break;
+                                case '<=': conditionMet = (coordValue <= targetValue); break;
+                                case '>=': conditionMet = (coordValue >= targetValue); break;
+                            }
+
+                            if(conditionMet) {
+                                filtered.push(line);
+                            } else {
+                                removedCount++;
+                            }
+                        } else {
+                            filtered.push(line);
+                        }
+                    }
+
+                    showResultModal(filtered.join('\n'), removedCount, filtered.length);
+                });
+            }
+        });
     }
 
     function showResultModal(text, removedCount, remainingCount) {
@@ -131,7 +131,7 @@
 
         // Title
         let title = document.createElement('h3');
-        title.innerText = `Przefiltrowano! Usunięto ${removedCount} wiosek. Zostało ${remainingCount} linii.`;
+        title.innerText = `Przefiltrowano! Odrzucono ${removedCount} linii. Zostało ${remainingCount} linii.`;
         title.style.margin = '0';
         title.style.color = '#333';
 
