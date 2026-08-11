@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TW Planer Village XY Filter
 // @namespace    https://github.com/LukaszKowalewski147/TW_planer_village_filter
-// @version      1.0.3
+// @version      1.0.4
 // @description  Dynamic village filtering by X and Y coordinates
 // @match        https://plemiona-planer.pl/*/planer/*
 // @exclude      https://plemiona-planer.pl/*/planer/*/*
