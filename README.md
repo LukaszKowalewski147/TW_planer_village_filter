@@ -3,9 +3,9 @@ Skrypt Tampermonkey filtrujący zbiórkę wojska/obrony w planerze plemiona-plan
 
 Filtrowanie wiosek według koordynatów X lub Y.
 
-Koordynaty: X, Y
-Kierunek podziału: <, >, <=, >=
-Granica podziału: 1-999
+- koordynaty: X, Y
+- kierunek podziału: <, >, <=, >=
+- granica podziału: 1-999
 
 Przed filtrowaniem należy załadować pełną listę wiosek do planera klikając "Potwierdź".
 
